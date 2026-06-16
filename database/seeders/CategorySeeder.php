@@ -29,7 +29,7 @@ class CategorySeeder extends Seeder
         ]);
 
         Category::create([
-            'user_id' => 6,
+            'user_id' => 1,
             'category' => 'Gaji',
             'icon' => 'salary'
         ]);

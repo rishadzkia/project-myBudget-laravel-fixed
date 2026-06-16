@@ -12,7 +12,8 @@ class Category extends Model
     protected $fillable = [
         'user_id',
         'category',
-        'icon'
+        'icon',
+        'color'
     ];
 
     // relasi ke user

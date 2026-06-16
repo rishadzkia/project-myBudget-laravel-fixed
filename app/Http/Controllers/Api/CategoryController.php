@@ -8,41 +8,41 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    // 🔍 GET semua category
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::all();
+        $categories = Category::where('user_id', $request->user()->id)->get();
 
         return response([
             'data' => $categories
         ], 200);
     }
 
-    // ➕ POST tambah category
     public function store(Request $request)
     {
         $request->validate([
-            'user_id' => 'required|exists:users,id',
             'category' => 'required|string|max:100',
-            'icon' => 'nullable|string|max:50'
+            'icon'     => 'nullable|string|max:50',
+            'color'    => 'nullable|string|max:20',
         ]);
 
         $category = Category::create([
-            'user_id' => $request->user_id,
+            'user_id'  => $request->user()->id,
             'category' => $request->category,
-            'icon' => $request->icon
+            'icon'     => $request->icon,
+            'color'    => $request->color,
         ]);
 
         return response([
             'message' => 'Category berhasil dibuat',
-            'data' => $category
+            'data'    => $category
         ], 201);
     }
 
-    // 🔍 GET detail category
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $category = Category::find($id);
+        $category = Category::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (! $category) {
             return response([
@@ -55,10 +55,11 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    // ✏️ UPDATE category
     public function update(Request $request, $id)
     {
-        $category = Category::find($id);
+        $category = Category::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (! $category) {
             return response([
@@ -68,19 +69,21 @@ class CategoryController extends Controller
 
         $category->update([
             'category' => $request->category ?? $category->category,
-            'icon' => $request->icon ?? $category->icon
+            'icon'     => $request->icon     ?? $category->icon,
+            'color'    => $request->color    ?? $category->color,
         ]);
 
         return response([
             'message' => 'Category berhasil diupdate',
-            'data' => $category
+            'data'    => $category
         ], 200);
     }
 
-    // ❌ DELETE category
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $category = Category::find($id);
+        $category = Category::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (! $category) {
             return response([

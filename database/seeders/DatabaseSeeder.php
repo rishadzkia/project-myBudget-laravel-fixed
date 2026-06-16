@@ -22,12 +22,12 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             // UserSeeder::class,
-            // AccountSeeder::class,
-            // BillSeeder::class,
-            // CategorySeeder::class,
-            // TransactionSeeder::class,
+            AccountSeeder::class,
+            CategorySeeder::class,
+            BillSeeder::class,
             MonthlySettingSeeder::class,
-            
+            BudgetSeeder::class,
+            TransactionSeeder::class,
         ]);
     }
 }

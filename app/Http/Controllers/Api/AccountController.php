@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 
 class AccountController extends Controller
 {
-    // 🔍 GET semua accounts
-    public function index()
+    // 🔍 GET semua accounts milik user login
+    public function index(Request $request)
     {
-        $accounts = Account::all();
+        $accounts = Account::where('user_id', $request->user()->id)->get();
 
         return response([
-            'data' => $accounts 
+            'data' => $accounts
         ], 200);
     }
 
@@ -22,15 +22,16 @@ class AccountController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'user_id' => 'required|exists:users,id',
             'account_name' => 'required|string|max:100',
-            'saldo' => 'nullable|numeric'
+            'saldo' => 'nullable|numeric',
+            'symbol' => 'nullable|integer', // tambah ini
         ]);
 
         $account = Account::create([
-            'user_id' => $request->user_id,
+            'user_id' => $request->user()->id,
             'account_name' => $request->account_name,
-            'saldo' => $request->saldo ?? 0
+            'saldo' => $request->saldo ?? 0,
+            'symbol' => $request->symbol ?? 0, // tambah ini
         ]);
 
         return response([
@@ -40,9 +41,11 @@ class AccountController extends Controller
     }
 
     // 🔍 GET detail account
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $account = Account::find($id);
+        $account = Account::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (! $account) {
             return response([
@@ -58,7 +61,9 @@ class AccountController extends Controller
     // ✏️ PUT update account
     public function update(Request $request, $id)
     {
-        $account = Account::find($id);
+        $account = Account::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (! $account) {
             return response([
@@ -68,7 +73,8 @@ class AccountController extends Controller
 
         $account->update([
             'account_name' => $request->account_name ?? $account->account_name,
-            'saldo' => $request->saldo ?? $account->saldo
+            'saldo' => $request->saldo ?? $account->saldo,
+            'symbol' => $request->symbol ?? $account->symbol
         ]);
 
         return response([
@@ -78,9 +84,11 @@ class AccountController extends Controller
     }
 
     // ❌ DELETE account
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $account = Account::find($id);
+        $account = Account::where('id', $id)
+            ->where('user_id', $request->user()->id)
+            ->first();
 
         if (! $account) {
             return response([
